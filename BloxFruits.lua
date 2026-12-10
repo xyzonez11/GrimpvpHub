@@ -1,18 +1,15 @@
 -- ==========================================
--- GRIMMZ HUB - BLOX FRUITS (TRUE AURA)
--- Tự động lưu Settings (Auto-save)
+-- GRIMMZ HUB V2 - DYNAMIC ISLAND & PASSIVE AURA
 -- ==========================================
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
 local LocalPlayer = Players.LocalPlayer
 
--- File lưu settings
-local SettingsFile = "GrimmzHub_BloxFruits.json"
-
--- Settings mặc định
+local SettingsFile = "GrimmzHub_V2.json"
 local Settings = {
     AuraEnabled = true,
     FastAttack = true,
@@ -21,7 +18,7 @@ local Settings = {
     AuraRadius = 35
 }
 
--- Load Settings cũ (nếu có)
+-- Load Settings
 if isfile and isfile(SettingsFile) then
     local success, data = pcall(function() return HttpService:JSONDecode(readfile(SettingsFile)) end)
     if success and data then
@@ -29,54 +26,98 @@ if isfile and isfile(SettingsFile) then
     end
 end
 
--- Hàm Lưu Settings
 local function SaveSettings()
     if writefile then
-        pcall(function()
-            writefile(SettingsFile, HttpService:JSONEncode(Settings))
-        end)
+        pcall(function() writefile(SettingsFile, HttpService:JSONEncode(Settings)) end)
     end
 end
 
 -- ==========================================
--- XÂY DỰNG GIAO DIỆN (UI)
+-- GIAO DIỆN DYNAMIC ISLAND
 -- ==========================================
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "GrimmzHub"
+ScreenGui.Name = "GrimmzHubV2"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
+-- 1. Thanh Dynamic Island (Thu nhỏ)
+local IslandFrame = Instance.new("TextButton")
+IslandFrame.Size = UDim2.new(0, 120, 0, 35)
+IslandFrame.Position = UDim2.new(0.5, -60, 0, 10) -- Giữa màn hình trên cùng
+IslandFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+IslandFrame.Text = "👑 Grimmz Hub"
+IslandFrame.TextColor3 = Color3.fromRGB(255, 255, 255)
+IslandFrame.Font = Enum.Font.GothamBold
+IslandFrame.TextSize = 14
+IslandFrame.Visible = true
+IslandFrame.Parent = ScreenGui
+
+local IslandCorner = Instance.new("UICorner")
+IslandCorner.CornerRadius = UDim.new(1, 0) -- Bo tròn hoàn toàn
+IslandCorner.Parent = IslandFrame
+
+-- 2. Bảng Menu (Mở rộng)
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 300, 0, 400)
-MainFrame.Position = UDim2.new(0, 50, 0, 100)
-MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Size = UDim2.new(0, 280, 0, 380)
+MainFrame.Position = UDim2.new(0.5, -140, 0, 10)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
+MainFrame.Visible = false -- Ẩn lúc đầu
 MainFrame.Parent = ScreenGui
 
-local UICorner = Instance.new("UICorner")
-UICorner.CornerRadius = UDim.new(0, 8)
-UICorner.Parent = MainFrame
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 15)
+MainCorner.Parent = MainFrame
 
+-- Nút thu nhỏ (Mũi tên)
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Size = UDim2.new(0, 30, 0, 30)
+MinimizeBtn.Position = UDim2.new(1, -35, 0, 5)
+MinimizeBtn.BackgroundTransparency = 1
+MinimizeBtn.Text = "⬆"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.TextSize = 20
+MinimizeBtn.Parent = MainFrame
+
+-- Hiệu ứng Tween
+local openTween = TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = UDim2.new(0, 280, 0, 380), BackgroundTransparency = 0})
+local closeTween = TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {Size = UDim2.new(0, 120, 0, 35), BackgroundTransparency = 1})
+
+IslandFrame.MouseButton1Click:Connect(function()
+    IslandFrame.Visible = false
+    MainFrame.Size = UDim2.new(0, 120, 0, 35)
+    MainFrame.BackgroundTransparency = 1
+    MainFrame.Visible = true
+    openTween:Play()
+end)
+
+MinimizeBtn.MouseButton1Click:Connect(function()
+    closeTween:Play()
+    task.wait(0.3)
+    MainFrame.Visible = false
+    IslandFrame.Visible = true
+end)
+
+-- Tiêu đề
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
-Title.Text = "GRIMMZ HUB | BLOX FRUITS"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Size = UDim2.new(1, -40, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "GRIMMZ HUB"
+Title.TextColor3 = Color3.fromRGB(180, 0, 0)
 Title.Font = Enum.Font.GothamBold
-Title.TextSize = 16
+Title.TextSize = 20
 Title.Parent = MainFrame
-local TitleCorner = Instance.new("UICorner")
-TitleCorner.CornerRadius = UDim.new(0, 8)
-TitleCorner.Parent = Title
 
+-- Hàm tạo nút Toggle
 local YOffset = 50
-local function AddToggle(name, stateKey, callback)
+local function AddToggle(name, stateKey)
     local Btn = Instance.new("TextButton")
     Btn.Size = UDim2.new(0.9, 0, 0, 35)
     Btn.Position = UDim2.new(0.05, 0, 0, YOffset)
-    Btn.BackgroundColor3 = Settings[stateKey] and Color3.fromRGB(0, 180, 0) or Color3.fromRGB(80, 0, 0)
+    Btn.BackgroundColor3 = Settings[stateKey] and Color3.fromRGB(0, 180, 0) or Color3.fromRGB(60, 0, 0)
     Btn.Text = name .. ": " .. (Settings[stateKey] and "[ ON ]" or "[ OFF ]")
     Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     Btn.Font = Enum.Font.GothamBold
@@ -85,96 +126,59 @@ local function AddToggle(name, stateKey, callback)
     
     Btn.MouseButton1Click:Connect(function()
         Settings[stateKey] = not Settings[stateKey]
-        Btn.BackgroundColor3 = Settings[stateKey] and Color3.fromRGB(0, 180, 0) or Color3.fromRGB(80, 0, 0)
+        Btn.BackgroundColor3 = Settings[stateKey] and Color3.fromRGB(0, 180, 0) or Color3.fromRGB(60, 0, 0)
         Btn.Text = name .. ": " .. (Settings[stateKey] and "[ ON ]" or "[ OFF ]")
         SaveSettings()
-        if callback then callback(Settings[stateKey]) end
     end)
     YOffset = YOffset + 45
 end
 
-AddToggle("Attack Aura", "AuraEnabled")
+AddToggle("Passive Aura", "AuraEnabled")
 AddToggle("Fast Attack (No CD)", "FastAttack")
-AddToggle("NoClip (F9)", "NoClip")
+AddToggle("NoClip (F8)", "NoClip")
 
--- Slider Speed
-local SliderLabel = Instance.new("TextLabel")
-SliderLabel.Size = UDim2.new(0.9, 0, 0, 20)
-SliderLabel.Position = UDim2.new(0.05, 0, 0, YOffset)
-SliderLabel.BackgroundTransparency = 1
-SliderLabel.Text = "WalkSpeed: " .. Settings.WalkSpeed
-SliderLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
-SliderLabel.Font = Enum.Font.Gotham
-SliderLabel.TextSize = 14
-SliderLabel.TextXAlignment = Enum.TextXAlignment.Left
-SliderLabel.Parent = MainFrame
-YOffset = YOffset + 20
+-- WalkSpeed Input
+local SpeedBox = Instance.new("TextBox")
+SpeedBox.Size = UDim2.new(0.9, 0, 0, 35)
+SpeedBox.Position = UDim2.new(0.05, 0, 0, YOffset)
+SpeedBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+SpeedBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedBox.PlaceholderText = "Nhập WalkSpeed (Mặc định: 16)"
+SpeedBox.Text = tostring(Settings.WalkSpeed)
+SpeedBox.Font = Enum.Font.Gotham
+SpeedBox.TextSize = 14
+SpeedBox.Parent = MainFrame
 
-local SliderBtn = Instance.new("TextButton")
-SliderBtn.Size = UDim2.new(0.9, 0, 0, 10)
-SliderBtn.Position = UDim2.new(0.05, 0, 0, YOffset)
-SliderBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
-SliderBtn.Text = ""
-SliderBtn.Parent = MainFrame
-
-local SliderFill = Instance.new("Frame")
-SliderFill.Size = UDim2.new((Settings.WalkSpeed - 16) / (150 - 16), 0, 1, 0) -- Từ 16 đến 150
-SliderFill.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
-SliderFill.BorderSizePixel = 0
-SliderFill.Parent = SliderBtn
-
-SliderBtn.MouseButton1Down:Connect(function()
-    local isDragging = true
-    local connection
-    connection = UserInputService.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement and isDragging then
-            local mouseX = input.Position.X
-            local relativeX = math.clamp(mouseX - SliderBtn.AbsolutePosition.X, 0, SliderBtn.AbsoluteSize.X)
-            local percent = relativeX / SliderBtn.AbsoluteSize.X
-            local newSpeed = math.floor(16 + percent * (150 - 16))
-            
-            SliderFill.Size = UDim2.new(percent, 0, 1, 0)
-            SliderLabel.Text = "WalkSpeed: " .. newSpeed
-            Settings.WalkSpeed = newSpeed
-            
-            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
-                LocalPlayer.Character.Humanoid.WalkSpeed = newSpeed
-            end
-        end
-    end)
-    
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            isDragging = false
-            if connection then connection:Disconnect() end
-            SaveSettings()
-        end
-    end)
-end)
-
--- Áp dụng Speed cũ nếu có
-if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
-    LocalPlayer.Character.Humanoid.WalkSpeed = Settings.WalkSpeed
-end
-LocalPlayer.CharacterAdded:Connect(function(char)
-    task.wait(1)
-    char:WaitForChild("Humanoid").WalkSpeed = Settings.WalkSpeed
+SpeedBox.FocusLost:Connect(function()
+    local speed = tonumber(SpeedBox.Text)
+    if speed then
+        Settings.WalkSpeed = speed
+        SaveSettings()
+    end
 end)
 
 -- ==========================================
--- XỬ LÝ LOGIC (AURA NGẦM & NO CLIP)
+-- LOGIC CHÍNH
 -- ==========================================
 
--- 1. NoClip F9
+-- 1. NoClip & Speed Fix
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
-    if input.KeyCode == Enum.KeyCode.F9 then
+    if input.KeyCode == Enum.KeyCode.F8 then -- Đã đổi sang F8
         Settings.NoClip = not Settings.NoClip
         SaveSettings()
     end
 end)
 
-RunService.Stepped:Connect(function()
+RunService.Heartbeat:Connect(function()
+    -- Fix Speed (Game Blox Fruits hay reset speed, nên phải ép liên tục)
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        if LocalPlayer.Character.Humanoid.WalkSpeed ~= Settings.WalkSpeed and Settings.WalkSpeed ~= 16 then
+            LocalPlayer.Character.Humanoid.WalkSpeed = Settings.WalkSpeed
+        end
+    end
+
+    -- NoClip
     if Settings.NoClip and LocalPlayer.Character then
         for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
             if part:IsA("BasePart") and part.CanCollide then
@@ -184,24 +188,20 @@ RunService.Stepped:Connect(function()
     end
 end)
 
--- 2. ATTACK AURA & FAST ATTACK (BYPASS CD & ANIMATION)
--- Vòng lặp này chạy liên tục, nếu Aura bật, nó sẽ tìm địch và tự động gây sát thương.
--- Nó KHÔNG dùng click chuột, nên mày vẫn có thể click bắn súng bình thường.
+-- 2. PASSIVE AURA (Không xoay mặt, tự động trừ máu)
+-- Cơ chế: Quét mục tiêu -> Spam Tool:Activate() liên tục -> Hitbox của game tự động ăn dame.
+-- Mày đứng yên, không cần xoay mặt, không cần click.
 task.spawn(function()
-    while task.wait(Settings.FastAttack and 0.05 or 0.2) do 
+    while task.wait(Settings.FastAttack and 0.01 or 0.1) do 
         if not Settings.AuraEnabled or not LocalPlayer.Character then continue end
         
         local MyRoot = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-        local Humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
         local EquippedTool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
         
-        if not MyRoot or not Humanoid or Humanoid.Health <= 0 or not EquippedTool then continue end
+        if not MyRoot or not EquippedTool then continue end
         
         -- Quét mục tiêu
-        local ClosestTarget = nil
-        local ShortestDistance = Settings.AuraRadius
-        
-        -- Quét NPC và Player
+        local TargetFound = false
         for _, Target in pairs(workspace:GetDescendants()) do
             if Target:IsA("Model") and Target ~= LocalPlayer.Character then
                 local TargetRoot = Target:FindFirstChild("HumanoidRootPart")
@@ -209,22 +209,17 @@ task.spawn(function()
                 
                 if TargetRoot and TargetHumanoid and TargetHumanoid.Health > 0 then
                     local Distance = (TargetRoot.Position - MyRoot.Position).Magnitude
-                    if Distance <= ShortestDistance then
-                        ShortestDistance = Distance
-                        ClosestTarget = Target
+                    if Distance <= Settings.AuraRadius then
+                        TargetFound = true
+                        break
                     end
                 end
             end
         end
         
-        -- Nếu tìm thấy địch, kích hoạt sát thương ngầm
-        if ClosestTarget then
-            -- Xoay mặt về phía mục tiêu (để hitbox nó ăn)
-            MyRoot.CFrame = CFrame.lookAt(MyRoot.Position, ClosestTarget.HumanoidRootPart.Position)
-            
-            -- MẸO BYPASS ANIMATION & COOLDOWN CỦA BLOX FRUITS:
-            -- Tắt Tool đi rồi bật lại liên tục (Tool:Activate()) sẽ khiến server nhận sát thương liên tục
-            -- mà Client không kịp load animation.
+        -- Nếu có mục tiêu, spam M1 liên tục (Đéo xoay mặt, đéo hiện animation)
+        if TargetFound then
+            -- Trick ẩn animation: Tắt/Bật Tool liên tục
             EquippedTool.Enabled = false
             EquippedTool:Activate() 
             EquippedTool.Enabled = true
@@ -232,4 +227,4 @@ task.spawn(function()
     end
 end)
 
-print("Grimmz Hub Loaded! True Aura Active.")
+print("Grimmz Hub V2 Loaded! Dynamic Island Active.")
